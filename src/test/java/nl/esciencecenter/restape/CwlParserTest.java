@@ -72,6 +72,20 @@ class CwlParserTest {
         assertEquals("http://edamontology.org/format_3244", result.getOutputs().get(0).id);
     }
 
+    @Test
+    void testParseIoNodesCarryFormat() throws Exception {
+        ParseResponse result = CwlParser.parse(fixture("test_workflow.cwl"), IDENTITY);
+        GraphNode input = result.getNodes().stream()
+                .filter(n -> n.getType() == GraphNode.NodeType.input).findFirst().orElseThrow();
+        GraphNode output = result.getNodes().stream()
+                .filter(n -> n.getType() == GraphNode.NodeType.output).findFirst().orElseThrow();
+        assertEquals("http://edamontology.org/format_3728", input.getFormat());
+        assertEquals("http://edamontology.org/format_3244", output.getFormat());
+        assertTrue(result.getNodes().stream()
+                .filter(n -> n.getType() == GraphNode.NodeType.tool)
+                .allMatch(n -> n.getFormat() == null), "Tool nodes have no format");
+    }
+
     // ── Robustheit ───────────────────────────────────────────────────────────
 
     @Test

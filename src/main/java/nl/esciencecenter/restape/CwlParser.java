@@ -67,7 +67,7 @@ public class CwlParser {
             for (Map.Entry<String, Object> entry : inputsSection.entrySet()) {
                 String id    = entry.getKey();
                 String label = formatLabel(entry.getValue(), id, labelResolver);
-                nodes.add(new GraphNode(id, label, GraphNode.NodeType.input));
+                nodes.add(new GraphNode(id, label, GraphNode.NodeType.input, formatUri(entry.getValue())));
                 inputIds.add(id);
             }
         }
@@ -84,7 +84,7 @@ public class CwlParser {
             for (Map.Entry<String, Object> entry : outputsSection.entrySet()) {
                 String id    = entry.getKey();
                 String label = formatLabel(entry.getValue(), id, labelResolver);
-                nodes.add(new GraphNode(id, label, GraphNode.NodeType.output));
+                nodes.add(new GraphNode(id, label, GraphNode.NodeType.output, formatUri(entry.getValue())));
 
                 if (entry.getValue() instanceof Map<?, ?> def) {
                     String src = (String) ((Map<String, Object>) def).get("outputSource");
@@ -152,15 +152,21 @@ public class CwlParser {
      * Resolves the EDAM format URI from an inputs/outputs entry to a human-readable label.
      * Falls back to the port ID when no format is declared.
      */
-    @SuppressWarnings("unchecked")
     private static String formatLabel(Object entry, String fallbackId, UnaryOperator<String> resolver) {
+        String uri = formatUri(entry);
+        return uri != null ? resolver.apply(uri) : fallbackId;
+    }
+
+    /** EDAM format URI of an inputs/outputs entry, or {@code null} when none is declared. */
+    @SuppressWarnings("unchecked")
+    private static String formatUri(Object entry) {
         if (entry instanceof Map<?, ?> def) {
             String uri = (String) ((Map<String, Object>) def).get("format");
             if (uri != null && !uri.isBlank()) {
-                return resolver.apply(uri);
+                return uri;
             }
         }
-        return fallbackId;
+        return null;
     }
 
     @SuppressWarnings("unchecked")
